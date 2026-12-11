@@ -1,7 +1,7 @@
 import { FormEvent, useState } from 'react';
-import { Ticket } from 'lucide-react';
 import { loginRequest, registerRequest } from '../lib/api';
 import type { User } from '../types/api';
+import { BrandLogo } from './BrandLogo';
 
 interface AuthViewProps {
   onAuthenticated: (user: User, token: string) => void;
@@ -37,9 +37,7 @@ export function AuthView({ onAuthenticated }: AuthViewProps) {
     <div className="min-h-screen bg-neutral-50 flex flex-col items-center justify-center px-4 py-12">
       <div className="w-full max-w-sm space-y-6">
         <div className="flex flex-col items-center text-center space-y-2">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-neutral-950 text-white">
-            <Ticket className="h-5 w-5" />
-          </div>
+          <BrandLogo className="h-10 w-10" />
           <h1 className="text-xl font-semibold tracking-tight text-neutral-950">
             {mode === 'login' ? 'Sign in to EventPulse' : 'Create your account'}
           </h1>

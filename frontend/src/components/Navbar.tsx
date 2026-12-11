@@ -1,5 +1,6 @@
-import { LogOut, Ticket } from 'lucide-react';
+import { LogOut } from 'lucide-react';
 import type { User } from '../types/api';
+import { BrandLogo } from './BrandLogo';
 
 interface NavbarProps {
   user: User;
@@ -19,9 +20,7 @@ export function Navbar({
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 h-14 sm:px-6">
         <div className="flex items-center gap-6">
           <div className="flex items-center gap-2">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-neutral-950 text-white">
-              <Ticket className="h-4 w-4" />
-            </div>
+            <BrandLogo className="h-7 w-7" />
             <span className="text-sm font-semibold tracking-tight text-neutral-950">
               EventPulse
             </span>
