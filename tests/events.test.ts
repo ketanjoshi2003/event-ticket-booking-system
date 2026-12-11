@@ -404,6 +404,44 @@ describe('Events API (/api/events)', () => {
       expect(response.status).toBe(404);
       expect(response.body.success).toBe(false);
     });
+
+    it('returns 409 Conflict when updating an event to an existing event_code', async () => {
+      await request(app)
+        .post('/api/events')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          event_code: 'EVT-EXISTING',
+          name: 'First Event',
+          venue: 'Hall A',
+          category: 'conference',
+          date_time: futureIsoDate(5),
+          ticket_price: 50,
+          seats_available: 100,
+        });
+
+      const second = await request(app)
+        .post('/api/events')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          event_code: 'EVT-SECOND',
+          name: 'Second Event',
+          venue: 'Hall B',
+          category: 'conference',
+          date_time: futureIsoDate(6),
+          ticket_price: 60,
+          seats_available: 100,
+        });
+
+      const secondId = second.body.data.event.id as number;
+
+      const response = await request(app)
+        .put(`/api/events/${secondId}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ event_code: 'EVT-EXISTING' });
+
+      expect(response.status).toBe(409);
+      expect(response.body.success).toBe(false);
+    });
   });
 
   describe('DELETE /api/events/:id (Admin only)', () => {

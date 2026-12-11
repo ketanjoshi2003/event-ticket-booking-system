@@ -250,6 +250,22 @@ describe('Bookings API (/api/events/:id/book, /add-seats & /api/bookings)', () =
 
       expect(res.status).toBe(404);
     });
+
+    it('returns 400 Bad Request for non-integer ticket count and leaves seats_available unchanged', async () => {
+      const res = await request(app)
+        .post(`/api/events/${eventId}/book`)
+        .set('Authorization', `Bearer ${userToken}`)
+        .send({ tickets: 1.5 });
+
+      expect(res.status).toBe(400);
+      expect(res.body.success).toBe(false);
+
+      const dbEvent = await pool.query(
+        'SELECT seats_available FROM events WHERE id = $1',
+        [eventId],
+      );
+      expect(dbEvent.rows[0].seats_available).toBe(10);
+    });
   });
 
   describe('POST /api/events/:id/add-seats (Admin only)', () => {
@@ -387,6 +403,40 @@ describe('Bookings API (/api/events/:id/book, /add-seats & /api/bookings)', () =
         .set('Authorization', `Bearer ${userToken}`);
 
       expect(res.status).toBe(404);
+    });
+
+    it('returns 400 Bad Request when cancelling a booking after the event has started', async () => {
+      const bookRes = await request(app)
+        .post(`/api/events/${eventId}/book`)
+        .set('Authorization', `Bearer ${userToken}`)
+        .send({ tickets: 2 });
+
+      const bookingId = bookRes.body.data.booking.id as number;
+
+      // Move event start time into the past
+      await pool.query('UPDATE events SET date_time = $1 WHERE id = $2', [
+        pastIsoDate(1),
+        eventId,
+      ]);
+
+      const cancelRes = await request(app)
+        .post(`/api/bookings/${bookingId}/cancel`)
+        .set('Authorization', `Bearer ${userToken}`);
+
+      expect(cancelRes.status).toBe(400);
+      expect(cancelRes.body.success).toBe(false);
+
+      const dbBooking = await pool.query(
+        'SELECT status FROM bookings WHERE id = $1',
+        [bookingId],
+      );
+      expect(dbBooking.rows[0].status).toBe('confirmed');
+
+      const dbEvent = await pool.query(
+        'SELECT seats_available FROM events WHERE id = $1',
+        [eventId],
+      );
+      expect(dbEvent.rows[0].seats_available).toBe(8);
     });
   });
 });
