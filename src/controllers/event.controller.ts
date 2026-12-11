@@ -9,6 +9,7 @@ import {
 } from '../services/event.service.js';
 import { AuthenticatedRequest } from '../types/auth.types.js';
 import { HttpError } from '../utils/httpError.js';
+import { parsePositiveId } from '../utils/params.js';
 
 const isoDateString = z
   .string()
@@ -63,14 +64,6 @@ const searchQuerySchema = z
       Date.parse(q.startDate) <= Date.parse(q.endDate),
     { message: 'startDate cannot be after endDate' },
   );
-
-function parseEventId(rawId: string): number {
-  const id = Number(rawId);
-  if (!Number.isInteger(id) || id <= 0) {
-    throw new HttpError(400, 'Invalid event ID');
-  }
-  return id;
-}
 
 export async function createEventHandler(
   req: AuthenticatedRequest,
@@ -136,7 +129,7 @@ export async function updateEventHandler(
   next: NextFunction,
 ): Promise<void> {
   try {
-    const eventId = parseEventId(req.params.id);
+    const eventId = parsePositiveId(req.params.id, 'event ID');
     const parsed = updateEventSchema.safeParse(req.body);
     if (!parsed.success) {
       throw new HttpError(
@@ -158,7 +151,7 @@ export async function deleteEventHandler(
   next: NextFunction,
 ): Promise<void> {
   try {
-    const eventId = parseEventId(req.params.id);
+    const eventId = parsePositiveId(req.params.id, 'event ID');
     await deleteEvent(eventId);
     res.status(200).json({ success: true, message: 'Event deleted successfully' });
   } catch (err) {

@@ -192,3 +192,23 @@ export async function deleteEvent(eventId: number): Promise<void> {
     throw new HttpError(404, 'Event not found');
   }
 }
+
+export async function addSeatsToEvent(
+  eventId: number,
+  seats: number,
+): Promise<EventRecord> {
+  const result = await pool.query<EventRow>(
+    `UPDATE events
+     SET seats_available = seats_available + $1,
+         updated_at = NOW()
+     WHERE id = $2
+     RETURNING ${EVENT_COLUMNS}`,
+    [seats, eventId],
+  );
+
+  if (result.rows.length === 0) {
+    throw new HttpError(404, 'Event not found');
+  }
+
+  return mapEventRow(result.rows[0]);
+}
