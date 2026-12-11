@@ -1,4 +1,4 @@
-import { Calendar, MapPin, Ticket, XCircle } from 'lucide-react';
+import { Calendar, MapPin, Ticket } from 'lucide-react';
 import type { BookingItem } from '../types/api';
 
 interface MyBookingsProps {
@@ -23,35 +23,36 @@ export function MyBookings({
 }: MyBookingsProps) {
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+      <div className="border-b border-neutral-200 pb-5">
+        <h1 className="text-2xl font-semibold tracking-tight text-neutral-950">
           My Bookings
         </h1>
-        <p className="text-sm text-slate-400 mt-1">
-          View your digital ticket passes and manage eligible cancellations before
-          event start time.
+        <p className="mt-1 text-sm text-neutral-500">
+          Your reserved passes and eligible cancellations before event start time.
         </p>
       </div>
 
       {loading ? (
-        <div className="space-y-4">
+        <div className="space-y-3">
           {[1, 2].map((n) => (
             <div
               key={n}
-              className="h-36 animate-pulse rounded-3xl border border-slate-800 bg-slate-900/60"
+              className="h-32 animate-pulse rounded-2xl border border-neutral-200 bg-white"
             />
           ))}
         </div>
       ) : bookings.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-slate-800 bg-slate-900/40 p-12 text-center">
-          <Ticket className="mx-auto h-10 w-10 text-slate-600 mb-3" />
-          <h2 className="text-lg font-semibold text-white">No bookings yet</h2>
-          <p className="text-sm text-slate-400 mt-1">
-            Browse upcoming events and reserve your first tickets.
+        <div className="rounded-2xl border border-dashed border-neutral-300 bg-white p-12 text-center">
+          <Ticket className="mx-auto h-8 w-8 text-neutral-300 mb-2.5" />
+          <h2 className="text-sm font-semibold text-neutral-900">
+            No bookings yet
+          </h2>
+          <p className="text-xs text-neutral-500 mt-1">
+            Browse upcoming events to reserve your first tickets.
           </p>
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-3">
           {bookings.map((booking) => {
             const eventStarted =
               new Date(booking.date_time).getTime() <= Date.now();
@@ -62,55 +63,62 @@ export function MyBookings({
               <article
                 key={booking.id}
                 data-testid={`booking-card-${booking.id}`}
-                className="flex flex-col md:flex-row md:items-center justify-between gap-6 rounded-3xl border border-slate-800 bg-slate-900/85 p-6 shadow-lg"
+                className="flex flex-col md:flex-row md:items-center justify-between gap-5 rounded-2xl border border-neutral-200 bg-white p-5"
               >
-                <div className="space-y-2.5">
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <span className="font-mono text-xs font-bold text-indigo-300 bg-indigo-500/10 border border-indigo-500/30 rounded-lg px-2.5 py-1">
+                <div className="space-y-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-mono text-xs font-medium text-neutral-700 bg-neutral-100 rounded-md px-2 py-0.5">
                       {booking.booking_code}
                     </span>
 
                     <span
-                      className={`rounded-full px-3 py-0.5 text-xs font-semibold capitalize ${
+                      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium capitalize ${
                         booking.status === 'confirmed'
-                          ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
-                          : 'bg-rose-500/15 text-rose-300 border border-rose-500/30'
+                          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                          : 'bg-neutral-100 text-neutral-500 border border-neutral-200'
                       }`}
                     >
+                      <span
+                        className={`h-1.5 w-1.5 rounded-full ${
+                          booking.status === 'confirmed'
+                            ? 'bg-emerald-500'
+                            : 'bg-neutral-400'
+                        }`}
+                      />
                       {booking.status}
                     </span>
 
-                    <span className="text-xs font-mono text-slate-500">
+                    <span className="font-mono text-[11px] text-neutral-400">
                       {booking.event_code}
                     </span>
                   </div>
 
-                  <h2 className="text-xl font-bold text-white">
+                  <h2 className="text-base font-semibold text-neutral-950">
                     {booking.event_name}
                   </h2>
 
-                  <div className="flex flex-wrap items-center gap-4 text-sm text-slate-300">
+                  <div className="flex flex-wrap items-center gap-4 text-xs text-neutral-600">
                     <span className="inline-flex items-center gap-1.5">
-                      <Calendar className="h-4 w-4 text-indigo-400" />
+                      <Calendar className="h-3.5 w-3.5 text-neutral-400" />
                       {formatDateTime(booking.date_time)}
                     </span>
                     <span className="inline-flex items-center gap-1.5">
-                      <MapPin className="h-4 w-4 text-pink-400" />
+                      <MapPin className="h-3.5 w-3.5 text-neutral-400" />
                       {booking.venue}
                     </span>
                   </div>
                 </div>
 
-                <div className="flex flex-row md:flex-col items-center md:items-end justify-between gap-4 border-t md:border-t-0 md:border-l border-slate-800 pt-4 md:pt-0 md:pl-6">
+                <div className="flex flex-row md:flex-col items-center md:items-end justify-between gap-3 border-t md:border-t-0 md:border-l border-neutral-100 pt-4 md:pt-0 md:pl-6">
                   <div className="text-left md:text-right">
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs text-neutral-500">
                       {booking.tickets}{' '}
-                      {booking.tickets === 1 ? 'Ticket' : 'Tickets'}
+                      {booking.tickets === 1 ? 'ticket' : 'tickets'}
                     </p>
-                    <p className="text-2xl font-extrabold text-white">
+                    <p className="text-lg font-semibold text-neutral-950 tabular-nums">
                       ${booking.total_price.toFixed(2)}
                     </p>
-                    <p className="text-[11px] text-slate-500 mt-0.5">
+                    <p className="text-[11px] text-neutral-400 mt-0.5">
                       Booked {formatDateTime(booking.booked_at)}
                     </p>
                   </div>
@@ -120,9 +128,8 @@ export function MyBookings({
                       type="button"
                       disabled={cancellingId === booking.id}
                       onClick={() => onCancelBooking(booking.id)}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-2 text-sm font-semibold text-rose-200 hover:bg-rose-500/20 disabled:opacity-50 transition cursor-pointer"
+                      className="rounded-lg border border-rose-200 bg-white px-3.5 py-1.5 text-xs font-medium text-rose-600 hover:bg-rose-50 disabled:opacity-50 transition cursor-pointer"
                     >
-                      <XCircle className="h-4 w-4" />
                       {cancellingId === booking.id
                         ? 'Cancelling...'
                         : 'Cancel Booking'}

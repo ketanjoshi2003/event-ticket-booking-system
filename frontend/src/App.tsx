@@ -219,7 +219,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 bg-[radial-gradient(ellipse_at_top,_rgba(79,70,229,0.14),_transparent_55%)] text-slate-100">
+    <div className="min-h-screen bg-neutral-50 text-neutral-950">
       <Navbar
         user={session.user}
         activeTab={activeTab}
@@ -227,17 +227,17 @@ export default function App() {
         onLogout={handleLogout}
       />
 
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-6">
+      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 space-y-6">
         {toast && (
           <div
             role="status"
-            className={`flex items-center justify-between gap-4 rounded-2xl border px-4 py-3 text-sm ${
+            className={`flex items-center justify-between gap-4 rounded-xl border px-4 py-2.5 text-xs font-medium ${
               toast.type === 'success'
-                ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-200'
-                : 'border-rose-500/40 bg-rose-500/10 text-rose-200'
+                ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                : 'border-rose-200 bg-rose-50 text-rose-800'
             }`}
           >
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2">
               {toast.type === 'success' ? (
                 <CheckCircle2 className="h-4 w-4 shrink-0" />
               ) : (
@@ -248,7 +248,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setToast(null)}
-              className="text-xs opacity-75 hover:opacity-100 cursor-pointer"
+              className="text-xs opacity-70 hover:opacity-100 cursor-pointer"
             >
               Dismiss
             </button>

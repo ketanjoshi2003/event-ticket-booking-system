@@ -1,5 +1,5 @@
 import { FormEvent, useState } from 'react';
-import { Calendar, ShieldCheck, Sparkles, Ticket } from 'lucide-react';
+import { Ticket } from 'lucide-react';
 import { loginRequest, registerRequest } from '../lib/api';
 import type { User } from '../types/api';
 
@@ -34,63 +34,27 @@ export function AuthView({ onAuthenticated }: AuthViewProps) {
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 bg-[radial-gradient(ellipse_at_top_left,_rgba(99,102,241,0.22),_transparent_50%),radial-gradient(ellipse_at_bottom_right,_rgba(236,72,153,0.16),_transparent_50%)] flex items-center justify-center p-4 sm:p-8">
-      <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
-        {/* Left Hero Panel */}
-        <section className="space-y-6 text-left px-2">
-          <div className="inline-flex items-center gap-2 rounded-full border border-indigo-400/30 bg-indigo-500/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-indigo-300">
-            <Sparkles className="h-3.5 w-3.5" />
-            Live Events & Instant Passes
+    <div className="min-h-screen bg-neutral-50 flex flex-col items-center justify-center px-4 py-12">
+      <div className="w-full max-w-sm space-y-6">
+        <div className="flex flex-col items-center text-center space-y-2">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-neutral-950 text-white">
+            <Ticket className="h-5 w-5" />
           </div>
-
-          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight">
-            Reserve unforgettable{' '}
-            <span className="bg-gradient-to-r from-indigo-400 via-violet-400 to-pink-400 bg-clip-text text-transparent">
-              live experiences
-            </span>
+          <h1 className="text-xl font-semibold tracking-tight text-neutral-950">
+            {mode === 'login' ? 'Sign in to EventPulse' : 'Create your account'}
           </h1>
-
-          <p className="text-slate-300 text-base sm:text-lg leading-relaxed">
-            Discover concerts, conferences, sports finals, and theatre shows.
-            Book seats atomically in real time and manage your digital passes effortlessly.
+          <p className="text-sm text-neutral-500">
+            {mode === 'login'
+              ? 'Enter your credentials to browse and book events.'
+              : 'Get started with instant event ticket booking.'}
           </p>
+        </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4 backdrop-blur-sm">
-              <Ticket className="h-5 w-5 text-indigo-400 mb-2" />
-              <p className="text-sm font-semibold text-white">Atomic Seats</p>
-              <p className="text-xs text-slate-400 mt-0.5">Zero double-booking guarantees</p>
-            </div>
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4 backdrop-blur-sm">
-              <Calendar className="h-5 w-5 text-pink-400 mb-2" />
-              <p className="text-sm font-semibold text-white">Smart Filters</p>
-              <p className="text-xs text-slate-400 mt-0.5">Search by date, venue & price</p>
-            </div>
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4 backdrop-blur-sm">
-              <ShieldCheck className="h-5 w-5 text-emerald-400 mb-2" />
-              <p className="text-sm font-semibold text-white">Easy Refunds</p>
-              <p className="text-xs text-slate-400 mt-0.5">Cancel before event start time</p>
-            </div>
-          </div>
-        </section>
-
-        {/* Right Auth Card */}
-        <section className="rounded-3xl border border-slate-800/80 bg-slate-900/85 p-6 sm:p-8 shadow-2xl shadow-indigo-950/40 backdrop-blur-xl">
-          <div className="mb-6">
-            <h2 className="text-2xl font-bold text-white">
-              {mode === 'login' ? 'Welcome back' : 'Create your account'}
-            </h2>
-            <p className="text-sm text-slate-400 mt-1">
-              {mode === 'login'
-                ? 'Sign in to browse upcoming events and book tickets.'
-                : 'Join EventPulse in seconds to start reserving seats.'}
-            </p>
-          </div>
-
+        <section className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-xs">
           {error && (
             <div
               role="alert"
-              className="mb-5 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-200"
+              className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700"
             >
               {error}
             </div>
@@ -101,7 +65,7 @@ export function AuthView({ onAuthenticated }: AuthViewProps) {
               <div>
                 <label
                   htmlFor="auth-name"
-                  className="block text-sm font-medium text-slate-300 mb-1.5"
+                  className="block text-xs font-medium text-neutral-700 mb-1.5"
                 >
                   Full Name
                 </label>
@@ -112,7 +76,7 @@ export function AuthView({ onAuthenticated }: AuthViewProps) {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Alex Rivera"
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950/80 px-4 py-2.5 text-slate-100 placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                  className="w-full rounded-lg border border-neutral-200 bg-white px-3.5 py-2 text-sm text-neutral-950 placeholder-neutral-400 focus:border-neutral-900 focus:outline-none"
                 />
               </div>
             )}
@@ -120,7 +84,7 @@ export function AuthView({ onAuthenticated }: AuthViewProps) {
             <div>
               <label
                 htmlFor="auth-email"
-                className="block text-sm font-medium text-slate-300 mb-1.5"
+                className="block text-xs font-medium text-neutral-700 mb-1.5"
               >
                 Email
               </label>
@@ -131,14 +95,14 @@ export function AuthView({ onAuthenticated }: AuthViewProps) {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
-                className="w-full rounded-xl border border-slate-700 bg-slate-950/80 px-4 py-2.5 text-slate-100 placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                className="w-full rounded-lg border border-neutral-200 bg-white px-3.5 py-2 text-sm text-neutral-950 placeholder-neutral-400 focus:border-neutral-900 focus:outline-none"
               />
             </div>
 
             <div>
               <label
                 htmlFor="auth-password"
-                className="block text-sm font-medium text-slate-300 mb-1.5"
+                className="block text-xs font-medium text-neutral-700 mb-1.5"
               >
                 Password
               </label>
@@ -150,14 +114,14 @@ export function AuthView({ onAuthenticated }: AuthViewProps) {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Minimum 6 characters"
-                className="w-full rounded-xl border border-slate-700 bg-slate-950/80 px-4 py-2.5 text-slate-100 placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                className="w-full rounded-lg border border-neutral-200 bg-white px-3.5 py-2 text-sm text-neutral-950 placeholder-neutral-400 focus:border-neutral-900 focus:outline-none"
               />
             </div>
 
             <button
               type="submit"
               disabled={submitting}
-              className="w-full rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-600/30 transition hover:from-indigo-500 hover:to-violet-500 disabled:opacity-60 cursor-pointer"
+              className="w-full rounded-lg bg-neutral-950 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-neutral-800 disabled:opacity-50 cursor-pointer"
             >
               {submitting
                 ? 'Please wait...'
@@ -166,33 +130,39 @@ export function AuthView({ onAuthenticated }: AuthViewProps) {
                   : 'Sign Up'}
             </button>
           </form>
-
-          <div className="mt-6 border-t border-slate-800 pt-5 text-center">
-            {mode === 'login' ? (
-              <button
-                type="button"
-                onClick={() => {
-                  setMode('register');
-                  setError(null);
-                }}
-                className="text-sm font-medium text-indigo-400 hover:text-indigo-300 transition cursor-pointer"
-              >
-                New to EventPulse? Create Account
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => {
-                  setMode('login');
-                  setError(null);
-                }}
-                className="text-sm font-medium text-indigo-400 hover:text-indigo-300 transition cursor-pointer"
-              >
-                Already have an account? Back to Sign In
-              </button>
-            )}
-          </div>
         </section>
+
+        <div className="text-center">
+          {mode === 'login' ? (
+            <button
+              type="button"
+              onClick={() => {
+                setMode('register');
+                setError(null);
+              }}
+              className="text-sm text-neutral-600 hover:text-neutral-950 transition cursor-pointer"
+            >
+              Don&apos;t have an account?{' '}
+              <span className="font-medium text-neutral-950 underline underline-offset-4">
+                Create Account
+              </span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                setMode('login');
+                setError(null);
+              }}
+              className="text-sm text-neutral-600 hover:text-neutral-950 transition cursor-pointer"
+            >
+              Already have an account?{' '}
+              <span className="font-medium text-neutral-950 underline underline-offset-4">
+                Back to Sign In
+              </span>
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );

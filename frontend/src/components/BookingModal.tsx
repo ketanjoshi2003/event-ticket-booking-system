@@ -1,5 +1,5 @@
 import { FormEvent, useState } from 'react';
-import { Minus, Plus, Ticket, X } from 'lucide-react';
+import { Minus, Plus, X } from 'lucide-react';
 import type { EventItem } from '../types/api';
 
 interface BookingModalProps {
@@ -36,43 +36,38 @@ export function BookingModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="booking-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-950/35 p-4 backdrop-blur-[2px]"
     >
-      <div className="w-full max-w-md rounded-3xl border border-slate-800 bg-slate-900 p-6 shadow-2xl">
+      <div className="w-full max-w-md rounded-2xl border border-neutral-200 bg-white p-6 shadow-xl">
         <div className="flex items-start justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500/15 text-indigo-400">
-              <Ticket className="h-5 w-5" />
-            </div>
-            <div>
-              <h2
-                id="booking-modal-title"
-                className="text-lg font-bold text-white"
-              >
-                Book Tickets
-              </h2>
-              <p className="text-xs font-mono text-slate-400">
-                {event.event_code}
-              </p>
-            </div>
+          <div>
+            <h2
+              id="booking-modal-title"
+              className="text-base font-semibold text-neutral-950"
+            >
+              Book Tickets
+            </h2>
+            <p className="text-xs font-mono text-neutral-400 mt-0.5">
+              {event.event_code}
+            </p>
           </div>
 
           <button
             type="button"
             onClick={onClose}
             aria-label="Close booking modal"
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white cursor-pointer"
+            className="rounded-lg p-1 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-900 cursor-pointer"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="mt-5 rounded-2xl border border-slate-800 bg-slate-950/70 p-4 space-y-1">
-          <p className="font-semibold text-white">{event.name}</p>
-          <p className="text-sm text-slate-400">{event.venue}</p>
-          <div className="flex items-center justify-between pt-2 text-xs text-slate-300">
+        <div className="mt-4 rounded-xl border border-neutral-200 bg-neutral-50 p-3.5 space-y-1">
+          <p className="text-sm font-medium text-neutral-950">{event.name}</p>
+          <p className="text-xs text-neutral-500">{event.venue}</p>
+          <div className="flex items-center justify-between pt-1.5 text-xs text-neutral-600 tabular-nums">
             <span>${event.ticket_price.toFixed(2)} / ticket</span>
-            <span className="text-emerald-400 font-medium">
+            <span className="font-medium text-emerald-700">
               {event.seats_available} seats left
             </span>
           </div>
@@ -81,7 +76,7 @@ export function BookingModal({
         {error && (
           <div
             role="alert"
-            className="mt-4 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-2.5 text-sm text-rose-200"
+            className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs text-rose-700"
           >
             {error}
           </div>
@@ -91,16 +86,16 @@ export function BookingModal({
           <div>
             <label
               htmlFor="ticket-count"
-              className="block text-sm font-medium text-slate-300 mb-2"
+              className="block text-xs font-medium text-neutral-700 mb-2"
             >
               Number of Tickets
             </label>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2.5">
               <button
                 type="button"
                 aria-label="Decrease tickets"
                 onClick={() => setTickets((prev) => Math.max(1, prev - 1))}
-                className="rounded-xl border border-slate-700 bg-slate-800 p-2.5 text-slate-200 hover:bg-slate-700 cursor-pointer"
+                className="rounded-lg border border-neutral-200 bg-white p-2.5 text-neutral-700 hover:bg-neutral-50 cursor-pointer"
               >
                 <Minus className="h-4 w-4" />
               </button>
@@ -117,7 +112,7 @@ export function BookingModal({
                   const val = Number(e.target.value);
                   setTickets(Number.isNaN(val) ? 1 : val);
                 }}
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-2.5 text-center text-lg font-bold text-white focus:border-indigo-500 focus:outline-none"
+                className="w-full rounded-lg border border-neutral-200 bg-white px-4 py-2 text-center text-base font-semibold text-neutral-950 tabular-nums focus:border-neutral-900 focus:outline-none"
               />
 
               <button
@@ -126,34 +121,32 @@ export function BookingModal({
                 onClick={() =>
                   setTickets((prev) => Math.min(event.seats_available, prev + 1))
                 }
-                className="rounded-xl border border-slate-700 bg-slate-800 p-2.5 text-slate-200 hover:bg-slate-700 cursor-pointer"
+                className="rounded-lg border border-neutral-200 bg-white p-2.5 text-neutral-700 hover:bg-neutral-50 cursor-pointer"
               >
                 <Plus className="h-4 w-4" />
               </button>
             </div>
           </div>
 
-          <div className="flex items-center justify-between rounded-2xl border border-indigo-500/25 bg-indigo-500/10 px-4 py-3">
-            <span className="text-sm font-medium text-indigo-200">
-              Total Amount
-            </span>
-            <span className="text-xl font-extrabold text-white">
+          <div className="flex items-center justify-between border-t border-neutral-100 pt-4">
+            <span className="text-sm text-neutral-500">Total</span>
+            <span className="text-xl font-semibold text-neutral-950 tabular-nums">
               ${totalPrice}
             </span>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             <button
               type="button"
               onClick={onClose}
-              className="w-1/3 rounded-xl border border-slate-700 px-4 py-2.5 text-sm font-semibold text-slate-300 hover:bg-slate-800 cursor-pointer"
+              className="w-1/3 rounded-lg border border-neutral-200 px-4 py-2.5 text-xs font-medium text-neutral-700 hover:bg-neutral-50 cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting || tickets < 1 || tickets > event.seats_available}
-              className="w-2/3 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-600/30 hover:from-indigo-500 hover:to-violet-500 disabled:opacity-50 cursor-pointer"
+              className="w-2/3 rounded-lg bg-neutral-950 px-4 py-2.5 text-xs font-medium text-white hover:bg-neutral-800 disabled:opacity-50 cursor-pointer"
             >
               {submitting ? 'Booking...' : 'Confirm Booking'}
             </button>
