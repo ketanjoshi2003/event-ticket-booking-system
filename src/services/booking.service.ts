@@ -148,6 +148,24 @@ export async function cancelBooking(
       throw new HttpError(409, 'Booking is already cancelled');
     }
 
+    const eventResult = await client.query<{ date_time: Date }>(
+      `SELECT date_time
+       FROM events
+       WHERE id = $1
+       FOR UPDATE`,
+      [booking.event_id],
+    );
+
+    if (
+      eventResult.rows.length === 0 ||
+      new Date(eventResult.rows[0].date_time).getTime() <= Date.now()
+    ) {
+      throw new HttpError(
+        400,
+        'Cannot cancel a booking after the event has started',
+      );
+    }
+
     const updatedBooking = await client.query<BookingRow>(
       `UPDATE bookings
        SET status = 'cancelled',
