@@ -342,4 +342,100 @@ describe('Event Ticket Booking Frontend', () => {
     expect(within(eventCard).getByRole('button', { name: /delete/i })).toBeInTheDocument();
     expect(within(eventCard).getByRole('button', { name: /add seats/i })).toBeInTheDocument();
   });
+
+  it('displays API error alerts on failed login and failed booking', async () => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = typeof input === 'string' ? input : input.toString();
+      const method = init?.method || 'GET';
+
+      if (url.endsWith('/api/auth/login') && method === 'POST') {
+        const body = JSON.parse(String(init?.body || '{}')) as { password?: string };
+        if (body.password === 'wrongpass') {
+          return new Response(
+            JSON.stringify({ success: false, message: 'Invalid email or password' }),
+            { status: 401, headers: { 'Content-Type': 'application/json' } },
+          );
+        }
+        return new Response(
+          JSON.stringify({
+            success: true,
+            data: {
+              user: { id: 2, name: 'Ketan', email: 'ketan@example.com', role: 'user' },
+              token: 'mock-jwt-token',
+            },
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        );
+      }
+
+      if (url.endsWith('/api/events') && method === 'GET') {
+        return new Response(
+          JSON.stringify({ success: true, data: { events: mockEvents } }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        );
+      }
+
+      if (url.endsWith('/api/events/1/book') && method === 'POST') {
+        return new Response(
+          JSON.stringify({ success: false, message: 'Not enough seats available' }),
+          { status: 409, headers: { 'Content-Type': 'application/json' } },
+        );
+      }
+
+      return new Response(JSON.stringify({ success: false, message: 'Not found' }), {
+        status: 404,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    });
+
+    vi.stubGlobal('fetch', fetchMock);
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.type(screen.getByLabelText(/email/i), 'ketan@example.com');
+    await user.type(screen.getByLabelText(/password/i), 'wrongpass');
+    await user.click(screen.getByRole('button', { name: /sign in/i }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Invalid email or password',
+    );
+
+    await user.clear(screen.getByLabelText(/password/i));
+    await user.type(screen.getByLabelText(/password/i), 'Password123!');
+    await user.click(screen.getByRole('button', { name: /sign in/i }));
+
+    const card = await screen.findByTestId('event-card-1');
+    await user.click(within(card).getByRole('button', { name: /book/i }));
+    await user.click(screen.getByRole('button', { name: /confirm booking/i }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Not enough seats available',
+    );
+  });
+
+  it('sends endDate as end-of-day timestamp when filtering by date range', async () => {
+    const fetchMock = createFetchMock('user');
+    vi.stubGlobal('fetch', fetchMock);
+    const user = userEvent.setup();
+
+    render(<App />);
+    await user.type(screen.getByLabelText(/email/i), 'ketan@example.com');
+    await user.type(screen.getByLabelText(/password/i), 'Password123!');
+    await user.click(screen.getByRole('button', { name: /sign in/i }));
+
+    await screen.findByText('Neon Synth Concert');
+    await user.click(screen.getByRole('button', { name: /date & price filters/i }));
+
+    const endDateInput = screen.getByLabelText(/to date/i);
+    await user.type(endDateInput, '2026-12-20');
+    await user.click(screen.getByRole('button', { name: /apply filters/i }));
+
+    const expectedEndIso = new Date('2026-12-20T23:59:59.999').toISOString();
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenCalledWith(
+        expect.stringContaining(`endDate=${encodeURIComponent(expectedEndIso)}`),
+        expect.any(Object),
+      );
+    });
+  });
 });

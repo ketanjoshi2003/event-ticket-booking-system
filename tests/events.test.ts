@@ -353,6 +353,30 @@ describe('Events API (/api/events)', () => {
       expect(response.status).toBe(400);
       expect(response.body.success).toBe(false);
     });
+
+    it('excludes past events by default when no startDate filter is provided', async () => {
+      await pool.query(
+        `INSERT INTO events (event_code, name, venue, category, date_time, ticket_price, seats_available)
+         VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+        [
+          'EVT-PAST-SEARCH',
+          'Past Rock Reunion',
+          'Old Arena',
+          'Music',
+          pastIsoDate(3),
+          45,
+          100,
+        ],
+      );
+
+      const res = await request(app)
+        .get('/api/events/search?name=rock')
+        .set('Authorization', `Bearer ${userToken}`);
+
+      expect(res.status).toBe(200);
+      expect(res.body.data.events).toHaveLength(1);
+      expect(res.body.data.events[0].event_code).toBe('EVT-S2');
+    });
   });
 
   describe('PUT /api/events/:id (Admin only)', () => {
