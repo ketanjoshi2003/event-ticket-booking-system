@@ -172,10 +172,14 @@ export function EventsDashboard({
               </div>
 
               <div>
-                <label className="block text-[11px] font-medium text-neutral-500 mb-1">
+                <label
+                  htmlFor="filter-from-date"
+                  className="block text-[11px] font-medium text-neutral-500 mb-1"
+                >
                   From Date
                 </label>
                 <input
+                  id="filter-from-date"
                   type="date"
                   value={filters.startDate}
                   onChange={(e) =>
@@ -186,10 +190,14 @@ export function EventsDashboard({
               </div>
 
               <div>
-                <label className="block text-[11px] font-medium text-neutral-500 mb-1">
+                <label
+                  htmlFor="filter-to-date"
+                  className="block text-[11px] font-medium text-neutral-500 mb-1"
+                >
                   To Date
                 </label>
                 <input
+                  id="filter-to-date"
                   type="date"
                   value={filters.endDate}
                   onChange={(e) =>

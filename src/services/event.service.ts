@@ -107,6 +107,8 @@ export async function searchEvents(
   }
   if (filters.startDate) {
     addCondition((i) => `date_time >= $${i}`, filters.startDate);
+  } else {
+    conditions.push('date_time >= NOW()');
   }
   if (filters.endDate) {
     addCondition((i) => `date_time <= $${i}`, filters.endDate);

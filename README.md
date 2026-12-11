@@ -103,12 +103,12 @@ npm test
 
 ## Test Report
 
-All **46 tests across 5 test suites** pass (verified against PostgreSQL `event_booking_test` for the backend and `jsdom` with mocked `fetch` for the frontend).
+All **49 tests across 5 test suites** pass (verified against PostgreSQL `event_booking_test` for the backend and `jsdom` with mocked `fetch` for the frontend).
 
 | Layer | Runner | Scope | Suites | Tests | Duration | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| Backend API | Jest + Supertest | Real PostgreSQL (`event_booking_test`) | 4 / 4 | 42 / 42 | 28.384 s | PASS |
-| Frontend UI | Vitest + React Testing Library | `jsdom` with mocked `fetch` | 1 / 1 | 4 / 4 | 1.67 s | PASS |
+| Backend API | Jest + Supertest | Real PostgreSQL (`event_booking_test`) | 4 / 4 | 43 / 43 | 27.925 s | PASS |
+| Frontend UI | Vitest + React Testing Library | `jsdom` with mocked `fetch` | 1 / 1 | 6 / 6 | 2.00 s | PASS |
 
 ### Backend Test Suites (`npm test` — `jest --runInBand`)
 
@@ -136,27 +136,28 @@ All **46 tests across 5 test suites** pass (verified against PostgreSQL `event_b
      - ✓ returns 404 Not Found for a non-existent booking (835 ms)
      - ✓ returns 400 Bad Request when cancelling a booking after the event has started (898 ms)
 
-2. **`tests/events.test.ts` — 14 passed (9.861 s)**
+2. **`tests/events.test.ts` — 15 passed (9.734 s)**
    - **Authentication & Authorization**
-     - ✓ returns 401 Unauthorized when accessing event endpoints without a token (700 ms)
-     - ✓ returns 403 Forbidden when a non-admin user attempts POST, PUT, or DELETE (610 ms)
+     - ✓ returns 401 Unauthorized when accessing event endpoints without a token (625 ms)
+     - ✓ returns 403 Forbidden when a non-admin user attempts POST, PUT, or DELETE (608 ms)
    - **POST /api/events (Admin only)**
-     - ✓ creates a new event and returns 201 Created (881 ms)
-     - ✓ returns 400 Bad Request on invalid payload (639 ms)
-     - ✓ returns 409 Conflict when event_code already exists (628 ms)
+     - ✓ creates a new event and returns 201 Created (603 ms)
+     - ✓ returns 400 Bad Request on invalid payload (626 ms)
+     - ✓ returns 409 Conflict when event_code already exists (586 ms)
    - **GET /api/events (Upcoming events)**
-     - ✓ returns only upcoming events ordered chronologically for authenticated users (601 ms)
+     - ✓ returns only upcoming events ordered chronologically for authenticated users (622 ms)
    - **GET /api/events/search**
-     - ✓ filters events by name, venue, and category (657 ms)
-     - ✓ filters events by price range and date range (633 ms)
-     - ✓ returns 400 Bad Request for invalid price range query (619 ms)
+     - ✓ filters events by name, venue, and category (592 ms)
+     - ✓ filters events by price range and date range (687 ms)
+     - ✓ returns 400 Bad Request for invalid price range query (643 ms)
+     - ✓ excludes past events by default when no startDate filter is provided (690 ms)
    - **PUT /api/events/:id (Admin only)**
-     - ✓ updates an existing event and returns 200 OK (621 ms)
-     - ✓ returns 404 Not Found when updating a non-existent event (583 ms)
-     - ✓ returns 409 Conflict when updating an event to an existing event_code (685 ms)
+     - ✓ updates an existing event and returns 200 OK (587 ms)
+     - ✓ returns 404 Not Found when updating a non-existent event (672 ms)
+     - ✓ returns 409 Conflict when updating an event to an existing event_code (630 ms)
    - **DELETE /api/events/:id (Admin only)**
-     - ✓ deletes an existing event and returns 200 OK (1333 ms)
-     - ✓ returns 404 Not Found when deleting a non-existent event (603 ms)
+     - ✓ deletes an existing event and returns 200 OK (631 ms)
+     - ✓ returns 404 Not Found when deleting a non-existent event (604 ms)
 
 3. **`tests/auth.test.ts` — 9 passed**
    - **POST /api/auth/register**
@@ -179,11 +180,13 @@ All **46 tests across 5 test suites** pass (verified against PostgreSQL `event_b
 
 ### Frontend Test Suite (`cd frontend && npm test` — `vitest run`)
 
-1. **`frontend/src/test/App.test.tsx` — 4 passed (723 ms)**
-   - ✓ supports user registration and login forms (239 ms)
-   - ✓ displays upcoming events, supports search/filter, and disables Book on sold-out or started events (169 ms)
-   - ✓ allows booking tickets from an event and cancelling eligible bookings on My Bookings (198 ms)
-   - ✓ shows Admin event management and add-seats controls only for admin users (116 ms)
+1. **`frontend/src/test/App.test.tsx` — 6 passed (1056 ms)**
+   - ✓ supports user registration and login forms (248 ms)
+   - ✓ displays upcoming events, supports search/filter, and disables Book on sold-out or started events (163 ms)
+   - ✓ allows booking tickets from an event and cancelling eligible bookings on My Bookings (197 ms)
+   - ✓ shows Admin event management and add-seats controls only for admin users (115 ms)
+   - ✓ displays API error alerts on failed login and failed booking (174 ms)
+   - ✓ sends endDate as end-of-day timestamp when filtering by date range (159 ms)
 
 ### Business Rules Coverage Matrix
 
@@ -204,4 +207,8 @@ All **46 tests across 5 test suites** pass (verified against PostgreSQL `event_b
   - Followed a strict **Test-Driven Development (TDD)** workflow: wrote failing integration and UI tests first, verified failures, committed them, and then implemented the corresponding features.
   - Assisted in scaffolding the Node.js + Express + TypeScript + PostgreSQL backend, designing concurrency-safe booking transactions (`SELECT ... FOR UPDATE`), auditing business rule edge cases (rejecting cancellations after event start), and building the minimalist React + Tailwind CSS frontend and SVG brand logo.
   - All generated code was reviewed, typechecked, built, and verified locally with Jest and Vitest before committing.
+- **Reflection on How AI Impacted My Workflow:**
+  - **Accelerated boilerplate & full-stack scaffolding:** AI sped up setting up Express, TypeScript (`NodeNext`), PostgreSQL migrations, and minimalist Tailwind UI components so more time went into requirements and edge cases.
+  - **Reinforced TDD discipline:** Writing failing tests first and reviewing AI-proposed diffs before applying them surfaced real gaps early—including rejecting cancellations after an event starts, locking rows with `SELECT ... FOR UPDATE`, and fixing TypeScript/Jest config mismatches.
+  - **Verification remained essential:** AI occasionally made styling or default-config assumptions (such as an initial dark theme and a third-party co-author email), so manual code review, visual checks, and running all tests locally were critical before committing.
 - **Full Raw Chat History:** Stored unconverted in [`prompts/transcript_full.jsonl`](prompts/transcript_full.jsonl).

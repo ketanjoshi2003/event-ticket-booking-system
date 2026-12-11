@@ -13,11 +13,9 @@ interface EventFormModalProps {
 }
 
 function toDatetimeLocalValue(isoDate?: string): string {
-  if (!isoDate) {
-    const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000);
-    return tomorrow.toISOString().slice(0, 16);
-  }
-  const date = new Date(isoDate);
+  const date = isoDate
+    ? new Date(isoDate)
+    : new Date(Date.now() + 24 * 60 * 60 * 1000);
   const offset = date.getTimezoneOffset();
   const local = new Date(date.getTime() - offset * 60_000);
   return local.toISOString().slice(0, 16);

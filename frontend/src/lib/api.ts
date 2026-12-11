@@ -61,10 +61,10 @@ export function searchEventsRequest(token: string, filters: EventFilters) {
   if (filters.venue.trim()) params.set('venue', filters.venue.trim());
   if (filters.category.trim()) params.set('category', filters.category.trim());
   if (filters.startDate) {
-    params.set('startDate', new Date(filters.startDate).toISOString());
+    params.set('startDate', new Date(`${filters.startDate}T00:00:00`).toISOString());
   }
   if (filters.endDate) {
-    params.set('endDate', new Date(filters.endDate).toISOString());
+    params.set('endDate', new Date(`${filters.endDate}T23:59:59.999`).toISOString());
   }
   if (filters.minPrice !== '') params.set('minPrice', filters.minPrice);
   if (filters.maxPrice !== '') params.set('maxPrice', filters.maxPrice);
